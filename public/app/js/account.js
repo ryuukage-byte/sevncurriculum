@@ -1,5 +1,6 @@
 import { call } from './api.js';
 import { esc, saveBlob } from './word.js';
+import { naikkanJudul } from './ui.js';
 
 const submit = (root, selector, fn) => root.querySelector(selector).addEventListener('submit', async (e) => {
   e.preventDefault(); const form = e.target; const status = form.querySelector('[role=status]'); const button = form.querySelector('button');
@@ -11,6 +12,7 @@ export function loginPage(view, mode = 'login') {
   const daftar = mode === 'register';
   view.innerHTML = `<h1>${daftar ? 'Buat akun' : 'Masuk'}</h1><form class="sheet"><label>Email<input name="email" type="email" autocomplete="email" required></label><label>Kata sandi<input name="password" type="password" minlength="8" autocomplete="${daftar ? 'new-password' : 'current-password'}" required></label>${daftar ? '<p class="muted">Minimal 8 karakter.</p>' : ''}
     <p class="actions"><button class="btn">${daftar ? 'Buat akun' : 'Masuk'}</button></p><p role="status"></p></form><p><button class="link" data-switch>${daftar ? 'Sudah punya akun? Masuk' : 'Belum punya akun? Daftar'}</button></p><p><a href="/app/?demo=1">Coba demo tanpa akun</a></p>`;
+  naikkanJudul(view);
   view.querySelector('[data-switch]').onclick = () => loginPage(view, daftar ? 'login' : 'register');
   submit(view, 'form', async (f) => { await call('/api/' + mode, f); location.reload(); });
 }

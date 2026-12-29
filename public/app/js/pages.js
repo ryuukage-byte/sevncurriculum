@@ -1,4 +1,4 @@
-import { GROUPS, MODULES, RECORDS } from './modules.js';
+import { GROUPS, MODULES } from './modules.js';
 import { draft, icon, toast } from './ui.js';
 import { findStale, missingNeeds, nextStep, snapshot } from './deps.js';
 import { generateDoc } from './api.js';
@@ -35,7 +35,7 @@ export function createPages({ view, store, demo, ai, rerender }) {
         const c = store.classes().find((x) => x.id === cid); if (!c) return;
         const old = findStale(MODULES, c.docs, c.revs); const doc = c.docs[mod.id];
         if ((doc && !old.includes(mod.id)) || doc?.sumber === 'ai' || missingNeeds(mod, c.revs).length || mod.needs.some((n) => old.includes(n))) continue;
-        if (here()) { say(`Menyusun ${mod.title}…`); const p = $('progress'); if (p) p.value = i; }
+        if (here()) { say(`Menyusun ${mod.title}…`); const p = $('progress[data-susun]'); if (p) p.value = i; }
         store.saveDoc(cid, mod.id, { ...(await generateDoc(mod.id, c.kelas, { ai: false, demo })), kelas: c.kelas }, snapshot(mod, c.revs)); made++;
       }
     } finally { button.disabled = false; }
@@ -43,25 +43,53 @@ export function createPages({ view, store, demo, ai, rerender }) {
     toast(made ? `${made} dokumen selesai disusun.` : 'Draf AI yang usang perlu disusun ulang dari halamannya.');
   }
 
+  const kosong = () => { view.innerHTML = `<h1>Selamat datang!</h1><p class="muted">Mulai dari data kelas.</p><section class="card"><p>Isi kelas, mata pelajaran, dan tujuan pembelajaran. Setelah itu semua dokumen bisa disusun sekaligus.</p><p class="muted">Siapkan daftar tujuan pembelajaran dan nama murid. Keduanya bisa ditempel dari Word atau Excel.</p><p class="actions"><a class="btn" href="#/data">Isi Data Kelas</a></p></section>`; };
+  const tglPanjang = (v) => { const d = new Date(v + 'T00:00:00Z'); return isNaN(d) ? v : d.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }); };
+  const tombolSusun = (c, left) => (left ? '<button class="btn" data-make-all>Susun semua</button>' : '<button class="btn" data-all>Unduh paket</button>');
+  const pasangSusun = (c) => { on('[data-make-all]', 'click', (e, el) => makeAll(el)); on('[data-all]', 'click', () => downloadDocx(MODULES.map((m) => c.docs[m.id]), name('Paket Supervisi'))); };
+
+  function kalender(c, bulan) {
+    const [y, m] = bulan.split('-').map(Number); const awal = (new Date(Date.UTC(y, m - 1, 1)).getUTCDay() + 6) % 7; const jumlah = new Date(Date.UTC(y, m, 0)).getUTCDate(); const kini = today();
+    const hari = Array.from({ length: jumlah }, (_, i) => { const t = `${bulan}-${String(i + 1).padStart(2, '0')}`; const ada = !!c.presensi[t]; return `<a href="#/presensi?t=${t}"${t === kini ? ' aria-current="date"' : ''}${ada ? ' class="ada"' : ''} aria-label="${tglPanjang(t)}${ada ? ', presensi tersimpan' : ''}">${i + 1}</a>`; });
+    return `<div class="kal-top"><button type="button" data-geser="-1" aria-label="Bulan sebelumnya">${icon('left')}</button><b>${new Date(Date.UTC(y, m - 1, 1)).toLocaleDateString('id-ID', { month: 'long', year: 'numeric', timeZone: 'UTC' })}</b><button type="button" data-geser="1" aria-label="Bulan berikutnya">${icon('right')}</button></div><div class="kal-grid">${['S', 'S', 'R', 'K', 'J', 'S', 'M'].map((h) => `<span aria-hidden="true">${h}</span>`).join('')}${'<i></i>'.repeat(awal)}${hari.join('')}</div>`;
+  }
+
   function home() {
     const c = store.get(); const k = c.kelas;
-    if (!c.revs.data) {
-      view.innerHTML = `<h1>Mulai dari data kelas</h1><section class="sheet"><p>Isi kelas, mata pelajaran, dan tujuan pembelajaran. Setelah itu semua dokumen bisa disusun sekaligus.</p><p class="muted">Siapkan daftar tujuan pembelajaran dan nama murid. Keduanya bisa ditempel dari Word atau Excel.</p><a class="btn" href="#/data">Isi Data Kelas</a></section>`;
-      return;
-    }
-    const old = stale(); const done = MODULES.filter((m) => c.docs[m.id] && !old.includes(m.id)).length; const left = MODULES.length - done; const next = nextStep(MODULES, c.revs);
-    const t = today(); const hadir = !!c.presensi[t]; const catat = c.jurnal.some((j) => j.tanggal === t);
-    const state = (m) => (m.needs ? (old.includes(m.id) ? `<span class="state stale">${icon('warn')}Perlu ditinjau</span>` : c.docs[m.id] ? `<span class="state done">${icon('check')}Selesai</span>` : '<span class="state">Belum disusun</span>') : icon('right'));
-    const task = (ok, id, title, verb) => `<li><span>${title}</span>${ok ? `<a class="state done" href="#/${id}">${icon('check')}Sudah diisi</a>` : `<a href="#/${id}">${verb}</a>`}</li>`;
-    view.innerHTML = `<h1>${esc(k.kelas)} ${esc(k.mapel)}</h1><p class="muted">Semester ${esc(k.semester)}, ${esc(k.tahun)}. ${c.murid.length} murid.</p>
-      <section class="now"><div><h2>${left ? (old.length ? `${old.length} dokumen perlu ditinjau` : `${left} dokumen belum disusun`) : 'Semua dokumen selesai'}</h2><progress max="${MODULES.length}" value="${done}" aria-label="Dokumen selesai"></progress>
-        <p role="status">${old.length ? 'Data Kelas atau dokumen sumbernya berubah.' : left ? 'Susun sekaligus, lalu periksa satu per satu.' : 'Unduh sebagai satu berkas Word untuk supervisi.'}</p>
-        <p class="actions">${left ? `<button class="btn" data-make-all>Susun semua dari templat</button><a class="btn alt" href="#/${old[0] ?? next.id}">Mulai dari ${esc(titleOf(old[0] ?? next.id))}</a>` : '<button class="btn" data-all>Unduh paket supervisi</button>'}</p></div>
-        <div class="today"><h2>Hari ini</h2><ul>${c.murid.length ? task(hadir, 'presensi', 'Presensi', 'Isi presensi') : '<li><span>Daftar murid kosong</span><a href="#/data">Isi murid</a></li>'}${task(catat, 'jurnal', 'Jurnal', 'Tulis jurnal')}</ul></div></section>
-      <div class="maps">${GROUPS.map(([g, cls]) => { const list = [...MODULES, ...RECORDS].filter((m) => m.group === g); const docs = list.filter((m) => m.needs);
-        return `<section class="map ${cls}"><div class="map-tab"><h2>${g}</h2>${docs.length ? `<span>${docs.filter((m) => c.docs[m.id] && !old.includes(m.id)).length} dari ${docs.length}</span>` : ''}</div><div class="map-body"><ul>${list.map((m) => `<li><a href="#/${m.id}">${esc(m.title)}${state(m)}</a></li>`).join('')}</ul></div></section>`; }).join('')}</div>`;
-    on('[data-make-all]', 'click', (e, el) => makeAll(el));
-    on('[data-all]', 'click', () => downloadDocx(MODULES.map((m) => c.docs[m.id]), name('Paket Supervisi')));
+    if (!c.revs.data) { kosong(); return; }
+    const old = stale(); const jadi = (m) => !!c.docs[m.id] && !old.includes(m.id); const done = MODULES.filter(jadi).length; const total = MODULES.length; const left = total - done;
+    const berikut = MODULES.find((m) => old.includes(m.id)) ?? nextStep(MODULES, c.revs);
+    const tujuan = tujuanAktif(c); const diajar = new Set(c.jurnal.map((j) => j.tujuan)); const sudah = tujuan.filter((t) => diajar.has(t.teks)).length; const kini = tujuan.find((t) => !diajar.has(t.teks));
+    const nilai = rekapNilai(c); const terisi = nilai.reduce((n, r) => n + r.isi.filter((t) => t.nilai !== null).length, 0); const tuntas = nilai.filter((r) => r.lengkap && r.akhir >= k.tuntas).length;
+    const hariAjar = [...new Set(c.jurnal.map((j) => j.tanggal))]; const absen = hariAjar.filter((t) => c.presensi[t]).length;
+    const jurnal = [...c.jurnal].sort((a, b) => b.tanggal.localeCompare(a.tanggal))[0]; const bimbing = nilai.filter((r) => r.akhir !== null && r.akhir < k.tuntas); const t = today();
+    const grup = (g) => { const l = MODULES.filter((m) => m.group === g); return [l.filter(jadi).length, l.length]; };
+    const kepala = (i, title, to, teks = 'Lihat semua') => `<header><h2>${icon(i)}${title}</h2>${to ? `<a href="#/${to}" aria-label="${teks}: ${title}">${teks}</a>` : ''}</header>`;
+    const tugas = (i, title, to, [a, b]) => `<li><a href="#/${to}">${icon(i)}<span>${title}</span><b>${a} / ${b}</b><progress max="${b || 1}" value="${a}" aria-label="${title}"></progress></a></li>`;
+    const kotak = (i, title, to, [a, b]) => `<a href="#/${to}"><span class="ubin">${icon(i)}</span><span>${title}</span><span><b>${a}</b> / ${b}</span></a>`;
+    const inisial = (n) => n.split(/\s+/).slice(0, 2).map((s) => [...s][0]).join('').toUpperCase();
+    view.innerHTML = `<h1>Selamat datang kembali!</h1><p class="muted">Ini ringkasan kelas ${esc(k.kelas)} ${esc(k.mapel)}.</p><div class="dash">
+      <section class="card c-ringkas">${kepala('home', 'Ringkasan')}<div class="ringkas"><div class="kotak"><div><span>Dokumen selesai</span><b>${done} / ${total}</b><progress max="${total}" value="${done}" aria-label="Dokumen selesai"></progress></div><div><span>Waktu semester</span><b>${k.minggu * k.jp} JP, ${k.minggu} minggu</b></div><div><span>Murid</span><b>${c.murid.length}</b></div></div>
+        <div><div id="kal">${kalender(c, t.slice(0, 7))}</div><a class="kabar" href="#/${c.murid.length ? 'presensi' : 'data'}">${!c.murid.length ? 'Daftar murid masih kosong. Isi sekarang.' : c.presensi[t] ? `Presensi hari ini: ${esc(ringkasHari(c, t))}` : 'Presensi hari ini belum diisi.'}</a></div></div></section>
+      <section class="card c-tugas">${kepala('presensi', 'Tugas')}<ul class="tugas">${tugas('dokumen', 'Susun dokumen', 'dokumen', [done, total])}${tugas('jurnal', 'Ajarkan semua tujuan', 'jurnal', [sudah, tujuan.length])}${tugas('presensi', 'Presensi hari ajar', 'presensi', [absen, hariAjar.length])}${tugas('nilai', 'Isi nilai murid', 'nilai', [terisi, tujuan.length * c.murid.length])}${tugas('rapor', 'Murid tuntas', 'rapor', [tuntas, c.murid.length])}</ul></section>
+      <section class="card c-jurnal">${kepala('jurnal', 'Jurnal terakhir', 'jurnal')}${jurnal ? `<blockquote>${esc(jurnal.catatan || 'Tanpa catatan.')}</blockquote><p class="ket"><b>${esc(jurnal.tujuan)}</b><span>${esc(tglPanjang(jurnal.tanggal))}</span></p>` : '<blockquote>Belum ada jurnal. Catat kegiatan setelah mengajar.</blockquote><p class="ket"><a href="#/jurnal">Tulis jurnal pertama</a></p>'}</section>
+      <section class="card c-dokumen">${kepala('dokumen', 'Dokumen', 'dokumen')}<div class="kotak5">${kotak('data', 'Persiapan', 'dokumen', grup('Persiapan'))}${kotak('dokumen', 'Mengajar', 'dokumen', grup('Mengajar'))}${kotak('nilai', 'Soal', 'dokumen', grup('Penilaian'))}${kotak('jurnal', 'Jurnal', 'jurnal', [sudah, tujuan.length])}${kotak('rapor', 'Rapor', 'rapor', [nilai.filter((r) => r.lengkap).length, c.murid.length])}</div>
+        <div class="target"><div><b>${berikut ? `${old.includes(berikut.id) ? 'Tinjau' : 'Berikutnya'}: <a href="#/${berikut.id}">${esc(berikut.title)}</a>` : 'Semua dokumen selesai'}</b><progress data-susun max="${total}" value="${done}" aria-label="Dokumen selesai"></progress><p role="status">${old.length ? `${old.length} dokumen perlu ditinjau.` : left ? `${left} dokumen belum disusun.` : 'Siap diunduh sebagai satu berkas Word.'}</p></div>${tombolSusun(c, left)}</div></section>
+      <section class="card c-peta">${kepala('tujuan', 'Peta semester')}<ol class="peta">${tujuan.map((x, i) => `<li class="${diajar.has(x.teks) ? 'sudah' : x === kini ? 'kini' : ''}"><i>${diajar.has(x.teks) ? icon('check') : i + 1}</i><span>${esc(x.teks)}${diajar.has(x.teks) ? '<span class="sr">, sudah diajarkan</span>' : x === kini ? '<small>Berikutnya</small>' : ''}</span></li>`).join('')}</ol><a class="btn alt" href="#/promes">Lihat Promes</a></section>
+      <section class="card c-murid">${kepala('akun', 'Murid', c.murid.length ? 'nilai' : '')}${c.murid.length ? `<ul class="murid">${c.murid.slice(0, 8).map((m, i) => `<li title="${esc(m.nama)}"><i class="w${i % 4}">${esc(inisial(m.nama))}</i><span>${esc(m.nama)}</span></li>`).join('')}</ul>` : '<p class="muted">Daftar murid masih kosong.</p>'}<a class="btn" href="#/data">Tambah murid</a></section>
+      <section class="card c-catatan">${kepala('jurnal', 'Catatan')}<div class="catatan"><div><h3>Perlu ditinjau</h3>${old.length ? `<ul>${old.slice(0, 2).map((id) => `<li><a href="#/${id}">${esc(titleOf(id))}</a></li>`).join('')}</ul>${old.length > 2 ? `<p>dan ${old.length - 2} dokumen lain</p>` : ''}` : '<p>Tidak ada dokumen yang usang.</p>'}</div><div><h3>Perlu bimbingan</h3><p>${bimbing.length ? `${bimbing.slice(0, 3).map((r) => `${esc(r.nama)} (${r.akhir})`).join(', ')}${bimbing.length > 3 ? `, dan ${bimbing.length - 3} lainnya` : ''}` : terisi ? 'Semua nilai di atas batas tuntas.' : 'Nilai belum diisi.'}</p></div><div><h3>Pelajaran berikutnya</h3><p>${kini ? esc(kini.teks) : 'Semua tujuan semester ini sudah diajarkan.'}</p></div></div></section></div>`;
+    pasangSusun(c);
+    let bulan = t.slice(0, 7);
+    $('#kal').addEventListener('click', (e) => { const b = e.target.closest('[data-geser]'); if (!b) return; const d = new Date(bulan + '-01T00:00:00Z'); d.setUTCMonth(d.getUTCMonth() + Number(b.dataset.geser)); bulan = d.toISOString().slice(0, 7); $('#kal').innerHTML = kalender(c, bulan); $(`#kal [data-geser="${b.dataset.geser}"]`).focus(); });
+  }
+
+  function dokumen() {
+    const c = store.get(); if (!c.revs.data) { kosong(); return; }
+    const old = stale(); const jadi = (m) => !!c.docs[m.id] && !old.includes(m.id); const done = MODULES.filter(jadi).length; const left = MODULES.length - done;
+    const state = (m) => (old.includes(m.id) ? `<span class="state stale">${icon('warn')}Perlu ditinjau</span>` : c.docs[m.id] ? `<span class="state done">${icon('check')}Selesai</span>` : '<span class="state">Belum disusun</span>');
+    view.innerHTML = `<h1>Dokumen</h1><p class="muted">${done} dari ${MODULES.length} selesai.</p><section class="card target"><div><progress data-susun max="${MODULES.length}" value="${done}" aria-label="Dokumen selesai"></progress><p role="status">${old.length ? 'Data Kelas atau dokumen sumbernya berubah.' : left ? 'Susun sekaligus dari templat, lalu periksa satu per satu.' : 'Unduh sebagai satu berkas Word untuk supervisi.'}</p></div>${tombolSusun(c, left)}</section>
+      <div class="daftar">${GROUPS.map(([g]) => [g, MODULES.filter((m) => m.group === g)]).filter(([, l]) => l.length).map(([g, l]) => `<section class="card"><header><h2>${g}</h2><span class="muted">${l.filter(jadi).length} dari ${l.length}</span></header><ul>${l.map((m) => `<li><a href="#/${m.id}">${esc(m.title)}${state(m)}</a></li>`).join('')}</ul></section>`).join('')}</div>`;
+    pasangSusun(c);
   }
 
   function data() {
@@ -181,5 +209,5 @@ export function createPages({ view, store, demo, ai, rerender }) {
     on('[data-copy]', 'click', async () => { try { await navigator.clipboard.writeText(table.rows.map((r) => r.join('\t')).join('\n')); } catch { throw new Error('Browser menolak akses papan klip. Pakai Unduh Word.'); } toast('Tersalin. Tempel di Excel atau e-Rapor.'); });
     on('[data-word]', 'click', () => report('Deskripsi Rapor', `Semester ${c.kelas.semester}`, table));
   }
-  return { home, data, module, presensi, jurnal, nilai, rapor };
+  return { home, dokumen, data, module, presensi, jurnal, nilai, rapor };
 }
