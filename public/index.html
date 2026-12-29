@@ -1,25 +1,24 @@
 <!doctype html>
 <html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#2c4534">
 <title>Perangkat ajar dari satu data kelas</title><meta name="description" content="Isi data kelas sekali. ATP, Prota, Promes, modul ajar, soal, presensi, dan nilai memakai data yang sama.">
-<link rel="preload" href="/fonts/brygada.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/style.css"><script type="module" src="/landing.js"></script></head>
-<body><header class="top"><a class="brand" href="/" data-brand>NamaProduk</a><a class="btn alt" href="/app/">Buka aplikasi</a></header>
-<main>
-<section class="hero wrap"><h1>Satu data kelas, sebelas dokumen mengajar.</h1>
-<p class="lead">Tulis kelas dan tujuan pembelajarannya sekali. Coba ubah isian di bawah, lalu lihat dokumennya ikut berubah.</p>
-<div class="try"><form id="try" autocomplete="off">
+<link rel="preload" href="/fonts/literata.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/style.css"><script type="module" src="/landing.js"></script></head>
+<body class="depan"><div class="shell"><aside id="side"><a class="brand" href="/" data-brand>NamaProduk</a>
+<div class="papan"><span>Contoh kelas</span><b id="nama-kelas">7A IPA</b><span id="waktu-kelas">16 minggu, 80 JP</span></div>
+<nav id="nav" aria-label="Halaman"><a href="#coba" aria-current="true"><i data-icon="home"></i>Coba langsung</a><a href="#dokumen"><i data-icon="dokumen"></i>Dokumen</a><a href="#harian"><i data-icon="presensi"></i>Kerja harian</a><a href="#catatan"><i data-icon="jurnal"></i>Sebelum mulai</a><a href="/app/?demo=1"><i data-icon="nilai"></i>Lihat demo</a><a href="/app/"><i data-icon="akun"></i>Buka aplikasi</a></nav>
+<a class="btn masuk" href="/app/">Buka aplikasi</a>
+<section class="tip"><h2>Coba ini</h2><p>Tambah satu tujuan di Data kelas, lalu lihat Promes membagi ulang minggunya.</p></section></aside>
+<div class="isi"><header class="banner"><div id="judul"><h1>Satu data kelas, sebelas dokumen mengajar.</h1><p>Tulis kelas dan tujuan pembelajarannya sekali. Dokumennya ikut tersusun.</p></div>
+<div class="ajak"><a class="btn" href="/app/">Buat untuk kelas saya</a><a class="btn alt" href="/app/?demo=1">Lihat demo lengkap</a></div></header>
+<main id="view"><div class="dash">
+<section class="card" id="coba"><header><h2><i data-icon="data"></i>Data kelas</h2></header><form id="try" autocomplete="off">
 <label>Kelas<input name="kelas" value="7A" maxlength="40"></label><label>Mata pelajaran<input name="mapel" value="IPA" maxlength="80"></label>
 <label>Minggu efektif<input name="minggu" type="number" min="1" max="30" value="16"></label><label>JP per minggu<input name="jp" type="number" min="1" max="20" value="5"></label>
-<label class="full">Tujuan pembelajaran, satu per baris<textarea name="tujuan" rows="4" maxlength="2000">membedakan zat padat, cair, dan gas
+<label class="full">Tujuan pembelajaran, satu per baris<textarea name="tujuan" rows="5" maxlength="2000">membedakan zat padat, cair, dan gas
 menjelaskan perubahan wujud zat
-mengukur besaran dengan alat yang tepat</textarea></label>
-<p class="actions full"><a class="btn" id="buy" href="/app/">Buat untuk kelas saya</a><a class="btn alt" href="/app/?demo=1">Lihat demo lengkap</a></p></form>
-<div><div class="tabs" role="group" aria-label="Pilih contoh dokumen"><button type="button" class="k-persiapan" data-doc="promes" aria-pressed="true">Promes</button><button type="button" class="k-mengajar" data-doc="modul-ajar" aria-pressed="false">Modul ajar</button><button type="button" class="k-penilaian" data-doc="kktp" aria-pressed="false">KKTP</button></div>
-<div class="open k-persiapan" id="open"><article class="paper" id="paper"></article></div></div></div></section>
-<section class="what"><div class="wrap"><h2>Isi mapnya</h2><dl class="list">
-<div class="k-persiapan"><dt>Persiapan</dt><dd>Alokasi waktu, ATP, Prota, Promes, silabus, dan KKTP.</dd></div>
-<div class="k-mengajar"><dt>Mengajar</dt><dd>Modul ajar dan LKPD untuk setiap tujuan.</dd></div>
-<div class="k-harian"><dt>Harian</dt><dd>Presensi dengan rekap bulanan, dan jurnal mengajar.</dd></div>
-<div class="k-penilaian"><dt>Penilaian</dt><dd>Soal harian, asesmen sumatif, soal akhir semester, dan daftar nilai.</dd></div>
-<div class="k-rapor"><dt>Rapor</dt><dd>Deskripsi per murid, disusun dari daftar nilai.</dd></div></dl></div></section>
-<section class="facts wrap"><h2>Sebelum mulai</h2><ul><li>Semua dokumen bisa diunduh sebagai Word dan diedit lagi.</li><li>Hasilnya draf. Periksa dan sesuaikan sebelum disetor.</li><li>Nama murid dan nilai tersimpan di browser Anda, tidak dikirim ke server. Untuk pindah perangkat, pakai berkas cadangan.</li></ul><a class="btn" href="/app/">Buat untuk kelas saya</a></section>
-</main></body></html>
+mengukur besaran dengan alat yang tepat</textarea></label></form></section>
+<section class="card c-lebar"><header><h2><i data-icon="dokumen"></i>Hasilnya</h2><div class="tabs" role="group" aria-label="Pilih contoh dokumen"><button type="button" data-doc="promes" aria-pressed="true">Promes</button><button type="button" data-doc="modul-ajar" aria-pressed="false">Modul ajar</button><button type="button" data-doc="kktp" aria-pressed="false">KKTP</button></div></header><article class="paper" id="paper"></article></section>
+<section class="card" id="dokumen"><header><h2><i data-icon="dokumen"></i>11 dokumen</h2></header><div class="kotak"><div><b>Persiapan</b><span>Alokasi waktu, ATP, Prota, Promes, silabus, dan KKTP</span></div><div><b>Mengajar</b><span>Modul ajar dan LKPD</span></div><div><b>Penilaian</b><span>Soal harian, asesmen sumatif, dan soal akhir semester</span></div></div></section>
+<section class="card"><header><h2><i data-icon="tujuan"></i>Peta semester</h2></header><ol class="peta" id="peta"></ol></section>
+<section class="card" id="harian"><header><h2><i data-icon="presensi"></i>Kerja harian</h2></header><ul class="harian"><li><i data-icon="presensi"></i><div><b>Presensi</b><span>Semua hadir, ubah yang tidak</span></div></li><li><i data-icon="jurnal"></i><div><b>Jurnal mengajar</b><span>Kehadiran ikut tercatat</span></div></li><li><i data-icon="nilai"></i><div><b>Daftar nilai</b><span>Rata-rata dihitung otomatis</span></div></li><li><i data-icon="rapor"></i><div><b>Deskripsi rapor</b><span>Disusun dari daftar nilai</span></div></li></ul></section>
+<section class="card c-catatan" id="catatan"><header><h2><i data-icon="jurnal"></i>Sebelum mulai</h2></header><div class="catatan"><div><h3>Bisa diedit di Word</h3><p>Semua dokumen diunduh sebagai berkas Word biasa.</p></div><div><h3>Hasilnya draf</h3><p>Periksa dan sesuaikan sebelum disetor.</p></div><div><h3>Data murid di browser Anda</h3><p>Nama dan nilai tidak dikirim ke server. Untuk pindah perangkat, pakai berkas cadangan.</p></div></div></section>
+</div></main></div></div></body></html>

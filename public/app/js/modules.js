@@ -18,4 +18,4 @@ export const RECORDS = [
   { id: 'nilai', title: 'Daftar Nilai', group: 'Penilaian' },
   { id: 'rapor', title: 'Deskripsi Rapor', group: 'Rapor' },
 ];
-export const GROUPS = [['Persiapan', 'k-persiapan'], ['Mengajar', 'k-mengajar'], ['Harian', 'k-harian'], ['Penilaian', 'k-penilaian'], ['Rapor', 'k-rapor']];
+export const GROUPS = [['Persiapan'], ['Mengajar'], ['Harian'], ['Penilaian'], ['Rapor']];
