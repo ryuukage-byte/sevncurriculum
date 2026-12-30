@@ -66,7 +66,7 @@ function start(me) {
     else if (mod) pages.module(mod);
     else if (RECORDS.some((r) => r.id === id)) pages[id](new URLSearchParams(query));
     else pages.home();
-    document.title = `${view.querySelector('h1')?.textContent ?? 'Aplikasi'} - Perangkat ajar`;
+    document.title = `${view.querySelector('h1')?.textContent ?? 'Aplikasi'} - ${config.brand || 'Perangkat ajar'}`;
     naikkanJudul(view);
     if (shown !== null && shown !== id) { scrollTo(0, 0); view.focus({ preventScroll: true }); }
     shown = id;

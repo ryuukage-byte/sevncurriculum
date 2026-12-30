@@ -1,4 +1,4 @@
-# Kerangka perangkat ajar
+# Sevn Curriculum
 
 Perlu Node 24+. Jalankan `npm install`, lalu `npm start`, dan buka http://localhost:4173. Uji dengan `npm test`.
 
