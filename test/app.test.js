@@ -10,6 +10,7 @@ import { MODULES } from '../public/app/js/modules.js';
 import { findStale, nextStep, snapshot } from '../public/app/js/deps.js';
 import { createStore, reconcile } from '../public/app/js/store.js';
 import { deskripsi, rekapNilai, rekapPresensi } from '../public/app/js/records.js';
+import { baca, bagi, rppDoc, saranPertemuan, susunRpp, waktu } from '../public/app/js/rpp.js';
 import { payload } from '../public/app/js/api.js';
 
 const KELAS = { kelas: '7A', mapel: 'IPA', semester: '1', minggu: 16, jp: 5, tuntas: 70, tujuan1: ['satu', 'dua', 'tiga'], tujuan2: [] };
@@ -129,4 +130,34 @@ test('penyusun AI: bentuk permintaan, hasil, dan kegagalan', async (t) => {
   t.mock.method(console, 'error', () => {});
   reply = { stop: 'refusal', text: '' }; await assert.rejects(generate('lkpd', KELAS), /menolak|tidak merespons/);
   reply = { stop: 'max_tokens', text: '{"sections":[' }; await assert.rejects(generate('lkpd', KELAS), /tidak lengkap|tidak merespons/);
+});
+
+test('RPP: jumlah pertemuan, pembagian, waktu, dan dokumen', () => {
+  assert.deepEqual(bagi([1, 1, 2], 3), [1, 1, 1]); assert.deepEqual(bagi([10, 30], 8), [3, 5]);
+  assert.equal(saranPertemuan(25, 2), 12); assert.equal(saranPertemuan(1, 3), 1);
+  assert.deepEqual(baca('Peserta didik mampu Mengukur panjang benda.'), { teks: 'mengukur panjang benda', objek: 'panjang benda', jenis: 'praktik' });
+  assert.equal(baca('Zat dan wujudnya').objek, 'Zat dan wujudnya');
+  for (let jp = 1; jp <= 10; jp++) for (const menit of [20, 35, 45, 60]) { const w = waktu(jp, menit); assert.equal(w.buka + w.inti + w.tutup, w.total); assert.ok(w.inti > 0); }
+  const buat = (T, jumlah, B, ulasan) => susunRpp({ jumlah, ulasan, tuntas: 70, aspek: ['Pengetahuan', 'Sikap'], tujuan: Array.from({ length: T }, (_, i) => ({ id: 't' + i, teks: 'menjelaskan hal' + i, jp: i + 1, bahasan: Array.from({ length: B }, (_, b) => `topik${i}-${b}.`) })) });
+  for (const T of [1, 2, 5, 20]) for (const n of [1, 2, 3, 7, 24]) for (const B of [0, 1, 4]) for (const u of [true, false]) {
+    const r = buat(T, n, B, u); assert.equal(r.pertemuan.length, n, [T, n, B, u].join());
+    const isi = r.pertemuan.slice(0, u && n > 1 ? -1 : undefined);
+    assert.equal(new Set(isi.flatMap((p) => p.tujuan)).size, T); assert.ok(isi.every((p) => p.bahasan && p.inti.length && p.penilaian.length));
+    const teks = isi.map((p) => p.bahasan.toLowerCase()).join(' | '); for (let i = 0; i < T; i++) for (let b = 0; b < B; b++) assert.ok(teks.includes(`topik${i}-${b}.`));
+    assert.equal(r.penilaian.length, T + 1);
+  }
+  const doc = rppDoc({ ...buat(2, 3, 0, true), bab: 'Zat', semester: '1', jp: 2, menit: 40, tujuan: [{}, {}] }, KELAS);
+  assert.equal(doc.sections.length, 3 + 3 + 1); assert.match(doc.sections[0].items[0], /3 pertemuan.*80 menit.*6 JP/);
+});
+
+test('RPP tersimpan per kelas, ikut cadangan, dan data lama tetap terbaca', () => {
+  const storage = memory(); const store = createStore({ storage, userId: 1 }); store.saveKelas(KELAS, []);
+  const lama = JSON.parse(store.backup()); for (const c of lama.classes) delete c.rpp;
+  const b = createStore({ storage: memory(), userId: 2 }); b.restore(JSON.stringify(lama));
+  const tujuan = b.get().kelas.tujuan1.map((t) => ({ ...t, bahasan: [] }));
+  const item = { bab: 'Zat', semester: '1', jp: 2, menit: 40, ulasan: true, aspek: ['Sikap'], tujuan, ...susunRpp({ tujuan: tujuan.map((t) => ({ ...t, jp: 5 })), jumlah: 4, ulasan: true, aspek: ['Sikap'], tuntas: 70 }) };
+  const id = b.saveRpp(item); assert.equal(b.saveRpp({ ...item, id, bab: 'Zat 2' }), id); assert.deepEqual(b.get().rpp.map((r) => r.bab), ['Zat 2']);
+  store.restore(b.backup()); assert.equal(store.get().rpp[0].pertemuan.length, 4);
+  const rusak = JSON.parse(b.backup()); rusak.classes[0].rpp[0].pertemuan[0].inti = null; assert.throws(() => store.restore(JSON.stringify(rusak)), /cadangan/);
+  b.removeRpp(id); assert.equal(b.get().rpp.length, 0);
 });

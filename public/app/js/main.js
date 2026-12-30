@@ -16,7 +16,7 @@ function start(me) {
   const store = createStore({ demo, storage: demo ? null : localStorage, userId: me.user?.id });
   const pages = createPages({ view, store, demo, ai: me.ai, rerender: () => render() });
 
-  const HALAMAN = [['', 'home', 'Beranda'], ['data', 'data', 'Data Kelas'], ['dokumen', 'dokumen', 'Dokumen'], ['presensi', 'presensi', 'Presensi'], ['jurnal', 'jurnal', 'Jurnal'], ['nilai', 'nilai', 'Daftar Nilai'], ['rapor', 'rapor', 'Rapor'], ...(demo ? [] : [['akun', 'akun', 'Akun dan cadangan']])];
+  const HALAMAN = [['', 'home', 'Beranda'], ['data', 'data', 'Data Kelas'], ['dokumen', 'dokumen', 'Dokumen'], ['rpp', 'rpp', 'Asisten RPP'], ['presensi', 'presensi', 'Presensi'], ['jurnal', 'jurnal', 'Jurnal'], ['nilai', 'nilai', 'Daftar Nilai'], ['rapor', 'rapor', 'Rapor'], ...(demo ? [] : [['akun', 'akun', 'Akun dan cadangan']])];
   const TIPS = ['Simpan presensi dulu sebelum menulis jurnal, supaya kehadiran ikut tercatat.', 'Di Daftar Nilai, tekan Enter untuk turun ke murid berikutnya.', 'Daftar murid bisa ditempel langsung dari Excel, satu nama per baris.', 'Setelah Data Kelas berubah, cek dokumen yang bertanda perlu ditinjau.', demo ? 'Semua dokumen bisa diunduh sebagai Word dan diedit lagi.' : 'Unduh cadangan secara berkala. Data kelas hanya ada di browser ini.'];
   const pilih = document.getElementById('pilih'); const sub = document.getElementById('papan-sub'); const bar = document.getElementById('bar');
   document.getElementById('kelas').hidden = false; bar.classList.remove('off');
@@ -52,7 +52,7 @@ function start(me) {
     const link = ([to, i, title]) => `<a href="#/${to}"${to === aktif ? ' aria-current="page"' : ''}>${icon(i)}${title}</a>`;
     nav.innerHTML = HALAMAN.map(link).join('');
     nav.onclick = (e) => { if (e.target.closest('a')) toggle(false); };
-    bar.innerHTML = [HALAMAN[0], HALAMAN[3], HALAMAN[4], ['nilai', 'nilai', 'Nilai']].map(link).join('') + `<button aria-expanded="false" aria-controls="nav">${icon('menu')}Menu</button>`;
+    bar.innerHTML = [...['', 'presensi', 'jurnal'].map((x) => HALAMAN.find(([to]) => to === x)), ['nilai', 'nilai', 'Nilai']].map(link).join('') + `<button aria-expanded="false" aria-controls="nav">${icon('menu')}Menu</button>`;
     bar.querySelector('button').onclick = () => toggle(!nav.classList.contains('open'));
     nav.classList.remove('open'); jam();
   }
@@ -63,13 +63,15 @@ function start(me) {
     if (id === 'akun' && !demo) accountPage(view, { me, store, rerender: render });
     else if (id === 'data') pages.data();
     else if (id === 'dokumen') pages.dokumen();
+    else if (id === 'rpp') pages.rpp(new URLSearchParams(query));
     else if (mod) pages.module(mod);
     else if (RECORDS.some((r) => r.id === id)) pages[id](new URLSearchParams(query));
     else pages.home();
     document.title = `${view.querySelector('h1')?.textContent ?? 'Aplikasi'} - ${config.brand || 'Perangkat ajar'}`;
     naikkanJudul(view);
-    if (shown !== null && shown !== id) { scrollTo(0, 0); view.focus({ preventScroll: true }); }
-    shown = id;
+    const kunci = id === 'rpp' ? location.hash : id;
+    if (shown !== null && shown !== kunci) { scrollTo(0, 0); view.focus({ preventScroll: true }); }
+    shown = kunci;
   }
   addEventListener('hashchange', () => {
     if (location.hash === current) return;

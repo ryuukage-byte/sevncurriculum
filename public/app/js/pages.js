@@ -3,6 +3,7 @@ import { draft, icon, toast } from './ui.js';
 import { findStale, missingNeeds, nextStep, snapshot } from './deps.js';
 import { generateDoc } from './api.js';
 import { docHtml, downloadDocx, esc, saveBlob, tableHtml } from './word.js';
+import { createRppPage } from './rpp-page.js';
 import { STATUS, deskripsi, rekapNilai, rekapPresensi, ringkasHari, today, tujuanAktif } from './records.js';
 
 const lines = (text) => text.split('\n').map((t) => t.trim()).filter(Boolean);
@@ -88,7 +89,7 @@ export function createPages({ view, store, demo, ai, rerender }) {
     const old = stale(); const jadi = (m) => !!c.docs[m.id] && !old.includes(m.id); const done = MODULES.filter(jadi).length; const left = MODULES.length - done;
     const state = (m) => (old.includes(m.id) ? `<span class="state stale">${icon('warn')}Perlu ditinjau</span>` : c.docs[m.id] ? `<span class="state done">${icon('check')}Selesai</span>` : '<span class="state">Belum disusun</span>');
     view.innerHTML = `<h1>Dokumen</h1><p class="muted">${done} dari ${MODULES.length} selesai.</p><section class="card target"><div><progress data-susun max="${MODULES.length}" value="${done}" aria-label="Dokumen selesai"></progress><p role="status">${old.length ? 'Data Kelas atau dokumen sumbernya berubah.' : left ? 'Susun sekaligus dari templat, lalu periksa satu per satu.' : 'Unduh sebagai satu berkas Word untuk supervisi.'}</p></div>${tombolSusun(c, left)}</section>
-      <div class="daftar">${GROUPS.map(([g]) => [g, MODULES.filter((m) => m.group === g)]).filter(([, l]) => l.length).map(([g, l]) => `<section class="card"><header><h2>${g}</h2><span class="muted">${l.filter(jadi).length} dari ${l.length}</span></header><ul>${l.map((m) => `<li><a href="#/${m.id}">${esc(m.title)}${state(m)}</a></li>`).join('')}</ul></section>`).join('')}</div>`;
+      <div class="daftar">${GROUPS.map(([g]) => [g, MODULES.filter((m) => m.group === g)]).filter(([, l]) => l.length).map(([g, l]) => `<section class="card"><header><h2>${g}</h2><span class="muted">${l.filter(jadi).length} dari ${l.length}</span></header><ul>${l.map((m) => `<li><a href="#/${m.id}">${esc(m.title)}${state(m)}</a></li>`).join('')}</ul></section>`).join('')}<section class="card"><header><h2>RPP per bab</h2><a href="#/rpp?baru=1">Buat RPP</a></header>${c.rpp?.length ? `<ul>${c.rpp.map((r) => `<li><a href="#/rpp?id=${encodeURIComponent(r.id)}">${esc(r.bab)}<span class="state">${r.pertemuan.length} pertemuan</span></a></li>`).join('')}</ul>` : '<p class="muted">Asisten RPP membagi satu bab menjadi beberapa pertemuan.</p>'}</section></div>`;
     pasangSusun(c);
   }
 
@@ -209,5 +210,6 @@ export function createPages({ view, store, demo, ai, rerender }) {
     on('[data-copy]', 'click', async () => { try { await navigator.clipboard.writeText(table.rows.map((r) => r.join('\t')).join('\n')); } catch { throw new Error('Browser menolak akses papan klip. Pakai Unduh Word.'); } toast('Tersalin. Tempel di Excel atau e-Rapor.'); });
     on('[data-word]', 'click', () => report('Deskripsi Rapor', `Semester ${c.kelas.semester}`, table));
   }
-  return { home, dokumen, data, module, presensi, jurnal, nilai, rapor };
+  const rpp = createRppPage({ view, store, $, on, saveBar, needData });
+  return { rpp, home, dokumen, data, module, presensi, jurnal, nilai, rapor };
 }

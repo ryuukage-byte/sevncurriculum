@@ -65,6 +65,14 @@ blockquote{display:grid;place-items:center;flex:1;min-height:170px;margin:0;padd
 .scroll{overflow:auto;margin:12px 0}table{border-collapse:collapse;width:100%}th,td{padding:9px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}thead th{border-bottom:2px solid var(--ink);white-space:nowrap}
 .paper{max-width:820px;margin:20px 0;padding:44px 52px;background:var(--paper);box-shadow:0 1px 3px rgb(47 58 44/.16)}.paper h2{font-size:1.5rem;margin-bottom:8px}.paper p{margin:0}.paper h3{margin:28px 0 6px}.paper ul{margin:0;padding-left:20px}.paper li{margin:5px 0;max-width:70ch}
 
+/* Asisten RPP */
+fieldset{min-width:0;margin:18px 0 0;padding:0;border:0}legend{margin-bottom:6px;padding:0;font-weight:500}
+.cek{display:flex;align-items:flex-start;gap:12px;padding:10px 0;font-weight:400;cursor:pointer}.cek input{flex:none;width:22px;height:22px;min-height:0;margin:1px 0 0}.cek small{color:var(--muted);font-size:.9375rem;white-space:nowrap}.ceks{display:flex;flex-wrap:wrap;gap:0 28px}
+.tujuan{border-top:1px solid var(--line)}.bahasan{margin:0 0 14px 34px}#saran{margin:12px 0 4px}#hasil{scroll-margin-top:12px}.sheet>h2+label{margin-top:12px}
+.temu{border-top:1px solid var(--line)}.temu summary{display:grid;grid-template-columns:34px 1fr 18px;align-items:center;gap:14px;min-height:58px;padding:8px 0;list-style:none;cursor:pointer}.temu summary::-webkit-details-marker{display:none}.temu summary:hover b{text-decoration:underline}.temu summary i{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#d3dfc6;font-style:normal;font-weight:600}.temu summary span{min-width:0;overflow-wrap:anywhere}.temu b{display:block;font-weight:550}.temu small,.baris small{display:block;color:var(--muted);font-size:.9375rem;line-height:1.35}.temu summary svg{width:18px;color:var(--pen);transition:transform .15s}.temu[open] summary svg{transform:rotate(180deg)}.temu>div{display:grid;gap:14px;padding:4px 0 20px 48px}
+.nilai-bab{display:grid;grid-template-columns:120px 1.6fr 1.2fr 1.2fr;gap:10px 16px;padding:14px 0;border-top:1px solid var(--line)}.nilai-bab>b{font-weight:550}
+.baris{list-style:none;margin:0;padding:0}.baris li+li{border-top:1px solid var(--line)}.baris a{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:60px;padding:8px 0;color:var(--ink);text-decoration:none}.baris a:hover b{text-decoration:underline}.baris b{font-weight:550;overflow-wrap:anywhere}
+
 /* Presensi, nilai, jurnal */
 .datebar{display:flex;align-items:end;gap:8px;margin:14px 0}.datebar input{width:180px}
 .absen{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:0;padding:9px 0;border:0;border-top:1px solid var(--line);min-width:0}.absen b{font-weight:600;overflow-wrap:anywhere}
@@ -93,6 +101,7 @@ blockquote{display:grid;place-items:center;flex:1;min-height:170px;margin:0;padd
  .bar{position:fixed;inset:auto 0 0;z-index:19;display:grid;grid-template-columns:repeat(5,1fr);height:64px;background:var(--paper);border-top:1px solid var(--line)}.bar a,.bar button{display:grid;place-items:center;align-content:center;gap:2px;border:0;background:none;color:var(--muted);font:600 .8125rem/1.2 Literata,Georgia,serif;text-decoration:none;cursor:pointer}.bar [aria-current],.bar [aria-expanded=true]{color:var(--pen)}.bar :focus-visible{outline-offset:-3px}
  .bar.off{display:none}.save{bottom:64px;margin:0 -16px;padding:10px 16px}#toast{bottom:136px;width:max-content}
  th,td{padding:8px 6px}.sheet{padding:18px 16px}.two{grid-template-columns:minmax(0,1fr)}.tp{columns:1}.paper{padding:24px 18px}
+ .nilai-bab{grid-template-columns:minmax(0,1fr)}.temu>div{padding-left:0}.bahasan{margin-left:0}
  .absen{display:block}.absen b{display:block;margin-bottom:6px}.seg{grid-template-columns:repeat(4,1fr)}
  .entries li{grid-template-columns:1fr auto;gap:4px 12px}.entries time{grid-column:1/-1}}
 @media(min-width:861px) and (max-width:1440px){html{font-size:87.5%}.shell{grid-template-columns:200px minmax(0,1fr)}#side{padding:16px 14px;gap:14px}#nav a{padding:6px 14px;min-height:42px}.banner{min-height:124px;padding-left:36px}#judul{padding-top:24px}#waktu{padding:12px 24px 12px 20px}#view{padding-inline:16px}.save{margin-inline:-16px;padding-inline:16px}
